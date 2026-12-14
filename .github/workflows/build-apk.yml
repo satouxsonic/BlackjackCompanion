@@ -1,11 +1,11 @@
 
-name: Build Blackjack Companion APK
+name: Build Blackjack Companion Complete APK
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'BlackjackCompanion_Android_Project.zip'
+      - 'BlackjackCompanion_Complete_Source.zip'
       - '.github/workflows/build-apk.yml'
 
 jobs:
@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download repository
+      - name: Get source
         uses: actions/checkout@v4
 
       - name: Set up Java
@@ -22,31 +22,25 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Gradle
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Extract Android project
+      - name: Extract project
         run: |
-          mkdir extracted
-          unzip -q BlackjackCompanion_Android_Project.zip -d extracted
-          PROJECT_DIR=$(find extracted -name settings.gradle -type f | head -n 1 | xargs dirname)
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          mkdir v2
+          unzip -q BlackjackCompanion_Complete_Source.zip -d v2
 
-      - name: Fix Java compilation error
+      - name: Build APK
         run: |
-          sed -i 's/recommendation=text("Enter at least two player cards and the dealer upcard.");/recommendation=text("Enter at least two player cards and the dealer upcard.", 16);/' "$PROJECT_DIR/app/src/main/java/com/example/blackjackcompanion/MainActivity.java"
-
-      - name: Build debug APK
-        run: |
-          cd "$PROJECT_DIR"
+          cd v2
           gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: BlackjackCompanion-APK
-          path: extracted/**/build/outputs/apk/debug/*.apk
+          name: BlackjackCompanion-Complete-APK
+          path: v2/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           
