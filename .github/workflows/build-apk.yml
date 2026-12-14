@@ -1,3 +1,4 @@
+
 name: Build Blackjack Companion APK
 
 on:
@@ -33,6 +34,10 @@ jobs:
           PROJECT_DIR=$(find extracted -name settings.gradle -type f | head -n 1 | xargs dirname)
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
+      - name: Fix Java compilation error
+        run: |
+          sed -i 's/recommendation=text("Enter at least two player cards and the dealer upcard.");/recommendation=text("Enter at least two player cards and the dealer upcard.", 16);/' "$PROJECT_DIR/app/src/main/java/com/example/blackjackcompanion/MainActivity.java"
+
       - name: Build debug APK
         run: |
           cd "$PROJECT_DIR"
@@ -44,3 +49,4 @@ jobs:
           name: BlackjackCompanion-APK
           path: extracted/**/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          
